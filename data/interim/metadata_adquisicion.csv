@@ -1,0 +1,5 @@
+ticker,cik,fuente,url,archivo,formato,fecha_modificacion_utc,tamano_bytes,sha256
+MSFT,0000789019,SEC EDGAR,https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json,MSFT.json,JSON,2026-12-08T17:27:16.643750+00:00,4938072,8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea
+NVDA,0001045810,SEC EDGAR,https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json,NVDA.json,JSON,2026-12-08T17:41:40.599487+00:00,4092966,19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff
+AMD,0000002488,SEC EDGAR,https://data.sec.gov/api/xbrl/companyfacts/CIK0000002488.json,AMD.json,JSON,2026-12-08T17:41:42.887328+00:00,3733700,dcde3491321ccee802ee64ede0c7253ea4f7e4708709122b685ba2a1d7488be8
+INTC,0000050863,SEC EDGAR,https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json,INTC.json,JSON,2026-12-08T17:41:45.053428+00:00,4363467,9c568557a91cfbc234c999183d6434f8bbf7b8ebf2f29577f28d761a9becb59d
