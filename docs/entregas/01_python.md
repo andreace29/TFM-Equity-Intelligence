@@ -203,7 +203,23 @@ Se analizarán:
 - Periodos históricos.
 - Primeras y últimas observaciones.
 
-**Resultados:** pendiente de completar tras la descarga.
+**Resultados:**
+Se ha realizado una primera exploración de los datos descargados de SEC EDGAR correspondientes a la partida contable Assets de Microsoft.
+
+La muestra inicial contiene 144 registros y 8 columnas:
+
+- end: fecha a la que corresponde el dato financiero.
+- val: valor monetario de los activos.
+- accn: identificador del documento presentado ante la SEC.
+- fy: ejercicio fiscal.
+- fp: periodo fiscal.
+- form: tipo de formulario presentado.
+- filed: fecha de presentación del documento.
+- frame: referencia temporal estandarizada, cuando está disponible.
+
+La variable val es de tipo entero (int64), mientras que fy es de tipo decimal (float64). Las columnas que contienen fechas (end y filed) aparecen inicialmente como cadenas de texto (object).
+
+Se ha identificado la necesidad de revisar los formatos de las fechas y analizar la relación entre los distintos registros asociados a un mismo ejercicio fiscal.
 
 
 ### 4.2. Análisis de calidad
@@ -222,6 +238,42 @@ Se realizarán los siguientes controles:
 | Consistencia contable | Comprobar relaciones básicas entre partidas financieras. |
 
 Los valores negativos o extremos no se considerarán automáticamente errores, ya que pueden tener sentido desde el punto de vista financiero.
+
+**Primeras observaciones sobre la calidad**
+
+El análisis agrupado por ejercicio fiscal ha mostrado que existen múltiples registros asociados a un mismo año. En la mayoría de los ejercicios analizados aparecen ocho observaciones, mientras que en 2027 aparecen dos.
+
+Esta situación requiere revisar las fechas de referencia, los periodos fiscales y los formularios asociados a cada registro para determinar si corresponden a información trimestral, anual o a diferentes presentaciones de información financiera.
+
+No se considerarán automáticamente duplicados los registros que compartan un mismo ejercicio fiscal, ya que pueden representar observaciones distintas y válidas.
+
+**Distribución de registros por tipo de formulario**
+
+Se ha analizado la distribución de los registros según el tipo de formulario presentado ante SEC EDGAR. Los resultados obtenidos son:
+
+| Formulario | Número de registros | Porcentaje |
+|---|---:|---:|
+| 10-Q | 102 | 70,83 % |
+| 10-K | 34 | 23,61 % |
+| 8-K | 6 | 4,17 % |
+| 10-Q/A | 2 | 1,39 % |
+| **Total** | **144** | **100 %** |
+
+La mayor parte de los registros procede de formularios 10-Q (70,83 %), correspondientes a informes trimestrales, seguidos de los formularios 10-K (23,61 %), correspondientes a informes anuales.
+
+También aparecen seis registros procedentes de formularios 8-K y dos de formularios 10-Q/A.
+
+Esta distribución evidencia que la muestra combina diferentes tipos de presentaciones financieras. Por tanto, será necesario tener en cuenta el tipo de formulario y la fecha de presentación para seleccionar las observaciones adecuadas en función del análisis que se quiera realizar.
+
+#### 4.2.1. Análisis de fechas repetidas
+
+El conjunto de datos contiene 144 registros correspondientes a 70 fechas diferentes. Se han identificado varias fechas con múltiples observaciones, debido a que SEC EDGAR recoge información procedente de diferentes presentaciones de documentos financieros.
+
+Para comprobar si estas repeticiones generaban discrepancias, se han calculado el número de registros y los valores mínimo y máximo de activos para cada fecha.
+
+Los resultados muestran que los valores mínimos y máximos coinciden para cada fecha analizada. Por tanto, no se han detectado discrepancias en el importe de activos entre las distintas presentaciones de una misma fecha.
+
+No obstante, se conservarán inicialmente todos los registros, ya que los diferentes formularios y fechas de presentación aportan información sobre el origen y contexto de cada observación. La selección de un único registro por periodo se abordará posteriormente, justificando el criterio utilizado.
 
 
 ### 4.3. Análisis de variables principales
@@ -244,6 +296,11 @@ También se elaborarán gráficos para visualizar:
 
 **Resultados e interpretación:** pendiente de completar tras realizar el EDA.
 
+El análisis exploratorio de las variables financieras se realizará progresivamente a partir de las partidas contables obtenidas mediante SEC EDGAR.
+
+Como primera aproximación, se ha seleccionado la variable `Assets`, correspondiente al total de activos de Microsoft. Posteriormente, se incorporarán otras partidas relevantes, como ingresos (`Revenues`), beneficio operativo (`OperatingIncomeLoss`) y efectivo y equivalentes (`CashAndCashEquivalentsAtCarryingValue`).
+
+Estas variables permitirán estudiar diferentes dimensiones de la situación financiera de las empresas y servirán como base para calcular indicadores financieros en fases posteriores.
 
 ---
 
