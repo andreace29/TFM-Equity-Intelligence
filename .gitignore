@@ -1,11 +1,24 @@
+
+# ==================================================
+# EQUITY INTELLIGENCE - GITIGNORE
+# ==================================================
+
 # Entornos virtuales
 .venv/
 venv/
 env/
 
-# Archivos temporales de Python
+# Archivos temporales y compilados de Python
 __pycache__/
 *.py[cod]
+
+# Archivos temporales de Jupyter Notebook
+.ipynb_checkpoints/
+
+# Cachés de herramientas de desarrollo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Variables de entorno y secretos
 .env
@@ -16,3 +29,24 @@ __pycache__/
 
 # Archivos de registro
 *.log
+
+# Archivos temporales del pipeline de datos
+*.tmp
+
+# Archivos generados por el sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==================================================
+# POLÍTICA DE DATOS
+# ==================================================
+
+# Se conservan los datos RAW, Interim y Silver
+# de la muestra del proyecto para garantizar
+# la trazabilidad y la reproducibilidad.
+
+# No excluir:
+# data/raw/
+# data/interim/
+# data/silver/

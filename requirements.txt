@@ -1,0 +1,17 @@
+# Equity Intelligence
+# Entorno utilizado: Python 3.12.7
+
+# Manipulación y análisis de datos
+pandas==3.1.2
+numpy==2.5.5
+
+# Adquisición de datos mediante API
+requests==2.34.2
+
+# Visualización de datos
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Ejecución de notebooks
+ipykernel==7.4.0
+jupyter==1.1.1

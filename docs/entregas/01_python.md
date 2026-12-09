@@ -647,7 +647,9 @@ El archivo resultante es `data/silver/financial_facts_silver.csv` (9.307 filas, 
 | Cálculo del margen operativo TTM | | ⏳ |
 | Construcción del conjunto de datos analítico | | ⏳ |
 
-✅ Completado en esta actividad. ⏳ Pendiente de validación y desarrollo en fases posteriores.
+✅ Completado en esta actividad. 
+
+⏳ Pendiente de validación y desarrollo en fases posteriores.
 
 El CSV no almacena tipos. Para su importación a SQL se deberán documentar fechas como `DATE`, identificadores como texto, importes como enteros de suficiente capacidad (`BIGINT`) y ejercicios y duraciones como enteros que admitan nulos. Los campos vacíos no deben interpretarse automáticamente como cero.
 
