@@ -190,117 +190,420 @@ Se conservarán las fechas de los periodos y las fechas de presentación de los 
 
 ## 4. EDA: análisis exploratorio de datos
 
+El análisis exploratorio de datos tiene como objetivo estudiar la estructura, calidad, distribución, cobertura temporal y compatibilidad contable de la información financiera obtenida mediante la API Company Facts de SEC EDGAR.
+
+Los resultados de este análisis permitirán identificar los principales problemas del conjunto de datos y justificar las transformaciones que se aplicarán posteriormente durante la construcción de la capa Silver.
+
+El código, los resultados detallados y las visualizaciones del análisis se encuentran disponibles en el notebook [`02_eda.ipynb`](../../notebooks/02_eda.ipynb).
+
 ### 4.1. Carga e inspección inicial
 
-Una vez descargados los datos de SEC EDGAR, se realizará una primera inspección utilizando Python y pandas.
+Como primera aproximación, se analizó la partida Assets de Microsoft (144 registros, 8 columnas y 70 fechas de cierre distintas). No se detectaron duplicados exactos ni discrepancias entre los importes de activos asociados a una misma fecha. Posteriormente, se amplió el análisis al conjunto consolidado.
 
-Se analizarán:
+El análisis exploratorio ha tenido como objetivo estudiar la estructura, calidad, disponibilidad, cobertura temporal y compatibilidad contable de los datos financieros obtenidos mediante la API Company Facts de SEC EDGAR, así como determinar su adecuación para el desarrollo del proyecto Equity Intelligence.
 
-- Número de filas y columnas.
-- Tipos de datos.
-- Nombres de las variables.
-- Empresas disponibles.
-- Periodos históricos.
-- Primeras y últimas observaciones.
+El análisis se ha realizado sobre el archivo data/interim/financial_facts.csv, generado durante la fase de adquisición.
 
-**Resultados:**
-Se ha realizado una primera exploración de los datos descargados de SEC EDGAR correspondientes a la partida contable Assets de Microsoft.
+| Característica | Resultado |
+|---|---:|
+| Empresas analizadas | Microsoft, NVIDIA, AMD e Intel |
+| Registros financieros | 9.307 |
+| Columnas originales | 13 |
+| Etiquetas contables | 24 |
+| Informes diferentes | 280 |
+| Fechas de cierre diferentes | 229 |
+| Unidad monetaria | USD |
+| Primer cierre contable | 30/12/2006 |
+| Último cierre contable | 30/09/2026 |
 
-La muestra inicial contiene 144 registros y 8 columnas:
+Cada registro representa una observación financiera asociada a una empresa, una etiqueta contable, un periodo económico y un informe financiero concreto.
 
-- end: fecha a la que corresponde el dato financiero.
-- val: valor monetario de los activos.
-- accn: identificador del documento presentado ante la SEC.
-- fy: ejercicio fiscal.
-- fp: periodo fiscal.
-- form: tipo de formulario presentado.
-- filed: fecha de presentación del documento.
-- frame: referencia temporal estandarizada, cuando está disponible.
-
-La variable val es de tipo entero (int64), mientras que fy es de tipo decimal (float64). Las columnas que contienen fechas (end y filed) aparecen inicialmente como cadenas de texto (object).
-
-Se ha identificado la necesidad de revisar los formatos de las fechas y analizar la relación entre los distintos registros asociados a un mismo ejercicio fiscal.
+Durante el EDA no se han modificado los archivos originales. Las transformaciones realizadas tienen carácter exploratorio y servirán para justificar el posterior pipeline de limpieza.
 
 
 ### 4.2. Análisis de calidad
 
-Se realizarán los siguientes controles:
+La inspección inicial ha mostrado una estructura adecuada, aunque determinadas variables requieren una normalización de sus tipos de datos.
 
-| Control | Objetivo |
-|---|---|
-| Valores ausentes | Identificar partidas contables sin información. |
-| Duplicados | Detectar observaciones repetidas. |
-| Tipos de datos | Comprobar que fechas y valores numéricos tienen el formato correcto. |
-| Fechas | Identificar periodos inconsistentes. |
-| Valores fuera de rango | Detectar posibles errores o valores inusuales. |
-| Unidades | Comprobar la consistencia de las unidades monetarias. |
-| Cobertura histórica | Identificar periodos sin información suficiente. |
-| Consistencia contable | Comprobar relaciones básicas entre partidas financieras. |
+Las fechas start, end y filed deberán convertirse al formato datetime, mientras que fy deberá convertirse a un entero que admita valores nulos (Int64). Los identificadores cik y accn se conservarán como texto y los importes financieros mantendrán su unidad monetaria original.
 
-Los valores negativos o extremos no se considerarán automáticamente errores, ya que pueden tener sentido desde el punto de vista financiero.
 
-**Primeras observaciones sobre la calidad**
+**Valores ausentes**
 
-El análisis agrupado por ejercicio fiscal ha mostrado que existen múltiples registros asociados a un mismo año. En la mayoría de los ejercicios analizados aparecen ocho observaciones, mientras que en 2027 aparecen dos.
-
-Esta situación requiere revisar las fechas de referencia, los periodos fiscales y los formularios asociados a cada registro para determinar si corresponden a información trimestral, anual o a diferentes presentaciones de información financiera.
-
-No se considerarán automáticamente duplicados los registros que compartan un mismo ejercicio fiscal, ya que pueden representar observaciones distintas y válidas.
-
-**Distribución de registros por tipo de formulario**
-
-Se ha analizado la distribución de los registros según el tipo de formulario presentado ante SEC EDGAR. Los resultados obtenidos son:
-
-| Formulario | Número de registros | Porcentaje |
+| Variable | Valores ausentes | Porcentaje |
 |---|---:|---:|
-| 10-Q | 102 | 70,83 % |
-| 10-K | 34 | 23,61 % |
-| 8-K | 6 | 4,17 % |
-| 10-Q/A | 2 | 1,39 % |
-| **Total** | **144** | **100 %** |
+| start | 5.857 | 62,93 % |
+| frame | 5.626 | 60,45 % |
+| fy | 102 | 1,10 % |
+| fp | 102 | 1,10 % |
+| Resto de variables | 0 | 0,00 % |
 
-La mayor parte de los registros procede de formularios 10-Q (70,83 %), correspondientes a informes trimestrales, seguidos de los formularios 10-K (23,61 %), correspondientes a informes anuales.
-
-También aparecen seis registros procedentes de formularios 8-K y dos de formularios 10-Q/A.
-
-Esta distribución evidencia que la muestra combina diferentes tipos de presentaciones financieras. Por tanto, será necesario tener en cuenta el tipo de formulario y la fecha de presentación para seleccionar las observaciones adecuadas en función del análisis que se quiera realizar.
-
-#### 4.2.1. Análisis de fechas repetidas
-
-El conjunto de datos contiene 144 registros correspondientes a 70 fechas diferentes. Se han identificado varias fechas con múltiples observaciones, debido a que SEC EDGAR recoge información procedente de diferentes presentaciones de documentos financieros.
-
-Para comprobar si estas repeticiones generaban discrepancias, se han calculado el número de registros y los valores mínimo y máximo de activos para cada fecha.
-
-Los resultados muestran que los valores mínimos y máximos coinciden para cada fecha analizada. Por tanto, no se han detectado discrepancias en el importe de activos entre las distintas presentaciones de una misma fecha.
-
-No obstante, se conservarán inicialmente todos los registros, ya que los diferentes formularios y fechas de presentación aportan información sobre el origen y contexto de cada observación. La selección de un único registro por periodo se abordará posteriormente, justificando el criterio utilizado.
+El análisis ha permitido comprobar que:
+- Los valores ausentes de start corresponden exclusivamente a variables de stock y constituyen nulos estructurales.
+- La ausencia de frame no impide identificar los periodos mediante las fechas disponibles.
+- Los valores ausentes de fy y fp se concentran exclusivamente en los informes 8-K y DEF 14A.
+- Las nueve columnas restantes no presentan valores ausentes.
+Por tanto, no se considera necesario realizar imputaciones ni eliminar registros por la presencia de estos valores nulos.
 
 
-### 4.3. Análisis de variables principales
+**Controles generales de calidad**
 
-Se estudiarán las principales partidas contables mediante estadísticas descriptivas:
+| Control realizado | Incidencias detectadas |
+|---|---:|
+| Duplicados exactos | 0 |
+| Fechas inválidas | 0 |
+| Fecha de inicio posterior al cierre | 0 |
+| Fecha de presentación anterior al cierre | 0 |
+| Importes negativos en partidas sometidas al control de saldos no negativos | 0 |
+| Diferencias entre activo total y pasivo más patrimonio | 0 de 314 comparaciones |
 
-- Media.
-- Mediana.
-- Desviación estándar.
-- Valores mínimos y máximos.
-- Frecuencias por empresa y periodo.
+Los resultados muestran una elevada consistencia estructural y temporal de los datos, aunque esto no garantiza por sí solo la equivalencia de todas las etiquetas contables.
 
-También se elaborarán gráficos para visualizar:
 
-1. Evolución de los ingresos.
-2. Evolución del beneficio operativo.
-3. Evolución del efectivo disponible.
-4. Distribución de observaciones por empresa.
-5. Cobertura histórica de las principales variables.
+### 4.3. Duplicados y versiones contables
 
-**Resultados e interpretación:** pendiente de completar tras realizar el EDA.
+Aunque no se han detectado duplicados exactos, una misma observación financiera puede aparecer en diferentes informes.
 
-El análisis exploratorio de las variables financieras se realizará progresivamente a partir de las partidas contables obtenidas mediante SEC EDGAR.
+Agrupando los registros por empresa, concepto, unidad monetaria y fechas de inicio y cierre, se han identificado 4.156 grupos contables.
 
-Como primera aproximación, se ha seleccionado la variable `Assets`, correspondiente al total de activos de Microsoft. Posteriormente, se incorporarán otras partidas relevantes, como ingresos (`Revenues`), beneficio operativo (`OperatingIncomeLoss`) y efectivo y equivalentes (`CashAndCashEquivalentsAtCarryingValue`).
+| Tipo de observación | Grupos | Porcentaje |
+|---|---:|---:|
+| Observación única | 1.954 | 47,02 % |
+| Repeticiones con el mismo importe | 2.056 | 49,47 % |
+| Posibles reformulaciones | 146 | 3,51 % |
+| **Total** | **4.156** | **100 %** |
 
-Estas variables permitirán estudiar diferentes dimensiones de la situación financiera de las empresas y servirán como base para calcular indicadores financieros en fases posteriores.
+Las diferencias entre importes publicados afectan a las cuatro empresas:
+
+| Empresa | Grupos afectados | Porcentaje sobre sus grupos |
+|---|---:|---:|
+| NVIDIA | 44 | 4,45 % |
+| Microsoft | 51 | 4,38 % |
+| AMD | 28 | 2,94 % |
+| Intel | 23 | 2,19 % |
+
+El beneficio neto y el beneficio operativo son las partidas que presentan un mayor número de grupos con distintos valores, con 32 y 31 casos respectivamente.
+
+Un ejemplo representativo es la deuda no corriente de AMD correspondiente al cierre del 26/12/2015, que aparece publicada con tres importes diferentes: 2.025, 2.000 y 2.007 millones de dólares.
+
+Estas diferencias pueden deberse a reformulaciones, reclasificaciones o cambios en la presentación contable, aunque su causa exacta no ha sido confirmada.
+
+Se conservarán todas las versiones publicadas y sus fechas de presentación. Eliminar las repeticiones indiscriminadamente supondría perder 5.151 registros e información relevante sobre la disponibilidad temporal de los datos.
+
+
+### 4.4. Análisis temporal
+
+#### 4.4.1. Naturaleza contable y clasificación de periodos
+
+Se ha comprobado que las 24 etiquetas contables pueden dividirse en dos grandes grupos:
+- Variables de stock: activos, pasivos, efectivo, deuda y patrimonio neto. Representan magnitudes medidas en una fecha concreta.
+- Variables de flujo: ingresos, beneficio neto y beneficio operativo. Representan magnitudes correspondientes a un intervalo temporal.
+
+Se han identificado 18 etiquetas de stock y 6 etiquetas de flujo, con 5.857 y 3.450 registros respectivamente.
+
+Para las variables de flujo se ha calculado la duración de cada observación, obteniendo periodos comprendidos entre 90 y 371 días.
+
+La distribución de las duraciones ha permitido distinguir cuatro grandes intervalos contables.
+
+| Tipo de periodo | Duración utilizada | Registros |
+|---|---|---:|
+| Stock | Sin fecha de inicio | 5.857 |
+| Trimestral | 80-100 días | 1.922 |
+| Semestral | 170-195 días | 435 |
+| Nueve meses | 260-290 días | 423 |
+| Anual | 350-380 días | 670 |
+| Otros | Fuera de los intervalos | 0 |
+| **Total** | | **9.307** |
+
+Todos los registros han podido clasificarse mediante los intervalos establecidos.
+
+También se han identificado 85 observaciones correspondientes a periodos de 371 días, compatibles con ejercicios fiscales de 53 semanas.
+
+Estos resultados confirman que no resulta adecuado imponer duraciones fijas de 90 días para los trimestres o de 365 días para los ejercicios anuales.
+
+La distinción entre stock y flujo será fundamental para evitar agregaciones incorrectas y construir posteriormente las series trimestrales y los indicadores TTM.
+
+#### 4.4.2. Tipos de informes y disponibilidad de la información
+
+Se han identificado cinco tipos de informes financieros.
+
+| Informe | Registros |
+|---|---:|
+| 10-Q | 6.383 |
+| 10-K | 2.704 |
+| 8-K | 175 |
+| 10-Q/A | 35 |
+| DEF 14A | 10 |
+
+Los informes anuales, trimestrales y sus modificaciones representan el 98,01 % de los registros.
+
+El análisis de los informes 8-K ha permitido identificar un importe publicado antes que su equivalente en los informes principales y otro importe sin coincidencia exacta en dichos informes.
+
+Por este motivo, se conservarán los informes 8-K y DEF 14A como fuentes complementarias, diferenciándolos de los informes principales.
+
+**Retraso de publicación**
+
+Se ha analizado el tiempo transcurrido entre el cierre contable y la fecha de presentación del informe.
+
+| Estadístico | Todas las publicaciones | Primera publicación observada |
+|---|---:|---:|
+| Media | 231,61 días | 58,59 días |
+| Mediana | 160 días | 30 días |
+| Percentil 75 | 394 días | 34 días |
+| Mínimo | 18 días | 18 días |
+| Máximo | 1.574 días | 1.154 días |
+
+Los retrasos elevados se explican, al menos en parte, por la publicación de información histórica en informes posteriores.
+
+La primera publicación observada proporciona una aproximación más representativa de la disponibilidad inicial de la información dentro de nuestra muestra.
+
+Este análisis será especialmente relevante para evitar el data leakage durante el desarrollo de los modelos predictivos.
+
+No deberá utilizarse información cuya fecha de presentación sea posterior a la fecha de predicción.
+
+
+### 4.5. Análisis estadístico
+
+Se han realizado estadísticos descriptivos diferenciando empresa, etiqueta contable y tipo de periodo, evitando mezclar magnitudes económicas de distinta naturaleza.
+
+Se ha prestado especial atención al beneficio operativo trimestral por su importancia dentro de Equity Intelligence.
+
+**Beneficio operativo trimestral**
+
+Importes expresados en millones de USD.
+
+| Empresa | Media | Mediana | Mínimo | Máximo |
+|---|---:|---:|---:|---:|
+| AMD | 129,03 | 63 | -580 | 2.832 |
+| Intel | 2.698,68 | 3.694 | -9.057 | 7.349 |
+| Microsoft | 11.808,64 | 7.969 | -2.053 | 45.915 |
+| NVIDIA | 4.375,31 | 554 | -230,965 | 63.734 |
+
+Los diagramas de cajas y los gráficos de dispersión temporal han permitido identificar:
+- Una tendencia histórica de crecimiento del beneficio operativo de Microsoft.
+- Un crecimiento especialmente elevado de NVIDIA durante los últimos años.
+- Una evolución favorable de AMD respecto a determinados periodos históricos.
+- Un deterioro de los resultados operativos de Intel en determinados periodos recientes.
+
+Estos estadísticos incluyen publicaciones repetidas, por lo que todavía no representan series trimestrales consolidadas.
+
+**Análisis de los signos de los importes**
+
+| Tipo de valor | Registros |
+|---|---:|
+| Negativos | 327 |
+| Iguales a cero | 153 |
+| Positivos | 8.827 |
+
+Los valores negativos aparecen exclusivamente en el beneficio neto, el beneficio operativo y el patrimonio neto, partidas que pueden presentar importes negativos económicamente válidos.
+
+Los valores iguales a cero se concentran principalmente en partidas de deuda financiera y determinados componentes patrimoniales.
+
+No se han encontrado evidencias suficientes para eliminar los valores extremos identificados.
+
+Por tanto:
+- No se eliminarán automáticamente los valores atípicos.
+- Se conservarán las pérdidas y patrimonios negativos.
+- Se mantendrán los importes iguales a cero.
+- No se sustituirán valores ausentes por ceros.
+
+
+### 4.6. Cobertura histórica y trimestral
+
+Se ha estudiado un intervalo objetivo de aproximadamente diez años, comprendido entre el 01/10/2016 y el 30/09/2026.
+
+Dentro de este periodo se han identificado 5.139 registros, equivalentes al 55,22 % de la muestra original.
+
+Utilizando la partida Assets como referencia, se han identificado los siguientes cierres contables:
+
+| Empresa | Cierres observados | Primer cierre | Último cierre |
+|---|---:|---|---|
+| AMD | 40 | 31/12/2016 | 26/09/2026 |
+| Intel | 41 | 01/10/2016 | 26/09/2026 |
+| Microsoft | 40 | 31/12/2016 | 30/09/2026 |
+| NVIDIA | 40 | 30/10/2016 | 26/07/2026 |
+| **Total** | **161** | | |
+
+Las distancias entre cierres consecutivos se encuentran comprendidas entre 90 y 98 días.
+
+No se han detectado discontinuidades trimestrales aparentes entre los cierres observados.
+
+**Cobertura de las principales partidas financieras**
+
+| Concepto | AMD | INTC | MSFT | NVDA |
+|---|---:|---:|---:|---:|
+| Activo total | 100 % | 100 % | 100 % | 100 % |
+| Activo corriente | 100 % | 100 % | 100 % | 100 % |
+| Pasivo total directo | 0 % | 0 % | 100 % | 100 % |
+| Pasivo corriente | 100 % | 100 % | 100 % | 100 % |
+| Efectivo | 100 % | 68,29 % | 100 % | 100 % |
+| Patrimonio dominante | 100 % | 100 % | 100 % | 100 % |
+| Ingresos trimestrales directos | 87,50 % | 75,61 % | 85 % | 85 % |
+| Beneficio operativo trimestral directo | 87,50 % | 75,61 % | 85 % | 75 % |
+
+El análisis de cobertura ha permitido identificar limitaciones relacionadas principalmente con el efectivo de Intel, el pasivo total de AMD e Intel y la disponibilidad directa de los resultados trimestrales.
+
+**Reconstrucción potencial del cuarto trimestre**
+
+Parte de las ausencias de ingresos y beneficio operativo trimestral se explica por la falta de observaciones individuales correspondientes al cuarto trimestre fiscal.
+
+Se ha estudiado la posibilidad de reconstruir estos importes mediante la diferencia entre el resultado anual y el acumulado de los primeros nueve meses:
+
+\[
+Q4 = FY - 9M
+\]
+
+Para ello se ha exigido que las observaciones correspondan a la misma empresa, etiqueta contable, unidad monetaria y fecha de inicio del ejercicio.
+
+También se ha comprobado que la duración resultante sea compatible con un trimestre.
+
+Se han identificado 81 combinaciones candidatas para realizar esta reconstrucción.
+
+| Variable | Cierres directos | Cierres recuperables | Cobertura potencial |
+|---|---:|---:|---:|
+| Ingresos trimestrales | 134 | 27 | 100 % |
+| Beneficio operativo trimestral | 130 | 31 | 100 % |
+
+Este resultado es especialmente favorable para la construcción de la variable objetivo del proyecto:
+
+\[
+Margen\ operativo_{TTM} =
+\frac{Beneficio\ operativo_{TTM}}
+{Ingresos_{TTM}}\times 100
+\]
+
+No obstante, la cobertura potencial no garantiza todavía que todos los importes y versiones contables sean compatibles.
+
+La reconstrucción definitiva de los trimestres y el cálculo de las variables TTM se realizarán durante la construcción de la capa Gold.
+
+
+### 4.7. Compatibilidad contable
+
+**Etiquetas de ingresos**
+
+Se han comparado las distintas etiquetas de ingresos dentro de un mismo informe financiero.
+
+| Empresa | Etiquetas comparadas | Comparaciones | Coincidencia |
+|---|---|---:|---:|
+| AMD | Revenues / RevenueFromContract... | 4 | 100 % |
+| AMD | SalesRevenueNet / SalesRevenueGoodsNet | 70 | 100 % |
+| Microsoft | SalesRevenueNet / SalesRevenueGoodsNet | 26 | 0 % |
+| NVIDIA | Revenues / RevenueFromContract... | 3 | 100 % |
+
+Los resultados muestran que la equivalencia entre etiquetas puede depender de la empresa y del periodo analizado.
+
+Se conservarán las etiquetas originales y se estudiará su homogeneización posteriormente. No se utilizará automáticamente SalesRevenueGoodsNet como medida de ingresos totales.
+
+**Efectivo de Intel**
+
+Se han identificado 13 cierres sin información de efectivo ordinario, concentrados entre diciembre de 2021 y marzo de 2025.
+
+Se ha encontrado una etiqueta alternativa que incluye efectivo restringido y que cubre los 13 cierres.
+
+Sin embargo, la comparación de ambas etiquetas ha revelado una diferencia de 447 millones USD en diciembre de 2025.
+
+Por tanto, no pueden considerarse directamente equivalentes.
+
+Se mantendrá la cobertura actual del efectivo ordinario de Intel, del 68,29 %, hasta disponer de información que permita completar las ausencias de manera justificada.
+
+**Reconstrucción del pasivo total**
+
+AMD e Intel no presentan datos directos bajo la etiqueta Liabilities.
+
+Se ha estudiado la reconstrucción del pasivo mediante la identidad contable:
+
+\[
+Pasivo = Activo - Patrimonio
+\]
+
+La comparación con los importes publicados directamente ha mostrado los siguientes resultados:
+
+| Empresa | Comparaciones | Coincidencia |
+|---|---:|---:|
+| Microsoft | 77 | 100 % |
+| NVIDIA | 78 | 88,46 % |
+
+Aunque existen componentes para calcular la diferencia entre activo y patrimonio dominante en todos los cierres, la fórmula no puede aplicarse universalmente sin considerar otros componentes patrimoniales.
+
+La existencia de participaciones no controladoras y patrimonio temporal requiere especial precaución en AMD e Intel.
+
+**Homogeneización de la deuda financiera**
+
+Se han investigado distintas relaciones entre las etiquetas de deuda corriente y no corriente.
+
+Los resultados muestran diferencias de alcance entre determinadas etiquetas y la existencia de posibles solapamientos.
+
+La cobertura de los cierres con al menos una fórmula candidata para obtener la deuda financiera total es:
+
+| Empresa | Cobertura potencial |
+|---|---:|
+| AMD | 57,50 % |
+| Intel | 100 % |
+| Microsoft | 17,50 % |
+| NVIDIA | 55 % |
+| **Cobertura global** | **57,76 %** |
+
+Las fórmulas analizadas disponen de los componentes necesarios en 93 de los 161 cierres, aunque todavía debe validarse su compatibilidad contable.
+
+No se sumarán indiscriminadamente las partidas de deuda ni se sustituirán componentes ausentes por ceros, evitando posibles errores de doble contabilización.
+
+### 4.8. Conclusiones del EDA
+
+El análisis exploratorio ha permitido comprobar que los datos adquiridos presentan una calidad estructural favorable y una continuidad temporal adecuada entre los cierres observados.
+
+**Resumen de viabilidad de los indicadores**
+
+| Indicador o componente | Cobertura identificada | Situación |
+|---|---:|---|
+| Componentes del ratio de liquidez | 100 % | Favorable |
+| Ingresos trimestrales | 100 % potencial | Pendiente de reconstrucción |
+| Beneficio operativo trimestral | 100 % potencial | Pendiente de reconstrucción |
+| Efectivo ordinario | 91,93 % | Limitación en Intel |
+| Pasivo total directo | 49,69 % | Requiere reconstrucción validada |
+| Deuda financiera | 57,76 % potencial | Requiere homogeneización |
+
+Los resultados respaldan la continuación del proyecto Equity Intelligence, especialmente por la disponibilidad potencial de las partidas necesarias para construir el margen operativo TTM.
+
+Sin embargo, todavía existen limitaciones relacionadas con la cobertura del efectivo, la reconstrucción del pasivo y la compatibilidad de las etiquetas de deuda financiera.
+
+También deberá tenerse en cuenta que los 9.307 registros financieros se reducirán inicialmente a aproximadamente 161 observaciones empresa-trimestre durante la construcción del conjunto analítico. El tamaño efectivo de la muestra será menor tras incorporar las ventanas temporales y las variables objetivo del modelo predictivo.
+
+La siguiente fase consistirá en desarrollar un pipeline de limpieza reproducible que permita generar la capa Silver, conservando la granularidad original, las distintas versiones contables y la trazabilidad temporal.
+
+Posteriormente, mediante SQL, se abordará la integración de las partidas, la homogeneización contable, la reconstrucción de los periodos trimestrales y el cálculo de los indicadores financieros correspondientes a la capa Gold.
+
+**Decisiones de tratamiento derivadas del EDA**
+
+A partir de los resultados del EDA se establecen las siguientes decisiones de tratamiento:
+
+| Elemento | Decisión |
+|---|---|
+| Fechas | Convertir a datetime y validar |
+| Ejercicio fiscal | Convertir a Int64 |
+| Identificadores | Conservar como texto |
+| Importes financieros | Mantener en USD |
+| Nulos estructurales | Conservar |
+| Valores negativos válidos | Conservar |
+| Valores iguales a cero | Conservar |
+| Valores atípicos | No eliminar automáticamente |
+| Duplicados exactos | Mantener el control de validación |
+| Observaciones repetidas | Conservar las publicaciones |
+| Posibles reformulaciones | Conservar las distintas versiones |
+| Tipos de informes | Clasificar en principales y complementarios |
+| Stock y flujo | Incorporar una clasificación explícita |
+| Duración de los periodos | Incorporar una variable calculada |
+| Tipo de periodo | Incorporar una clasificación temporal |
+| Retraso de publicación | Incorporar una variable calculada |
+| Etiquetas contables | Conservar las originales |
+| Efectivo ausente de Intel | No imputar |
+| Reconstrucción del pasivo y deuda | Reservar para Gold, previa validación |
+| Reconstrucción de Q4 | Reservar para Gold |
+| Ratios financieros y TTM | Calcular en Gold |
+| Histórico disponible | Conservar todos los años |
+
+Se prevé conservar los 9.307 registros originales, siempre que los controles finales del pipeline no detecten incidencias que justifiquen su eliminación.
+
+La limpieza se centrará principalmente en la normalización, clasificación, validación y enriquecimiento de los datos.
 
 ---
 
