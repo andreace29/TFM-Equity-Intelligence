@@ -144,7 +144,7 @@ La API Submissions se identificó inicialmente como recurso complementario para 
 
 ### 3.2. Adquisición automatizada de los datos
 
-El notebook [01_descarga_datos.ipynb](../../notebooks/01_descarga_datos.ipynb) automatiza la obtención de los JSON, comprueba los CIK de las respuestas y conserva los archivos originales en `data/raw/`. La extracción selecciona las etiquetas de interés en la taxonomía US GAAP y en USD, sin eliminar las publicaciones históricas repetidas.
+El notebook [01_descarga_datos.ipynb](../../notebooks/01_python/01_descarga_datos.ipynb) automatiza la obtención de los JSON, comprueba los CIK de las respuestas y conserva los archivos originales en `data/raw/`. La extracción selecciona las etiquetas de interés en la taxonomía US GAAP y en USD, sin eliminar las publicaciones históricas repetidas.
 
 | Característica | Extracción inicial | Extracción ampliada |
 |---|---:|---:|
@@ -559,7 +559,7 @@ A partir de estos resultados se ha desarrollado el pipeline de limpieza descrito
 
 Posteriormente, mediante SQL, se abordará la integración de las partidas, la homogeneización contable, la reconstrucción de los periodos trimestrales y el cálculo de los indicadores financieros correspondientes a la capa Gold.
 
-Las decisiones derivadas de este diagnóstico se recogen en el apartado 5. Las evidencias gráficas (nulos, histograma de duraciones, diagramas de cajas, evolución temporal, mapa de calor y cobertura potencial de Q4) pueden consultarse en el [notebook de EDA](../../notebooks/02_eda.ipynb).
+Las decisiones derivadas de este diagnóstico se recogen en el apartado 5. Las evidencias gráficas (nulos, histograma de duraciones, diagramas de cajas, evolución temporal, mapa de calor y cobertura potencial de Q4) pueden consultarse en el [notebook de EDA](../../notebooks/01_python/02_eda.ipynb).
 
 ---
 
@@ -567,7 +567,7 @@ Las decisiones derivadas de este diagnóstico se recogen en el apartado 5. Las e
 
 ### 5.1. Entrada y transformaciones
 
-El notebook [03_limpieza_datos.ipynb](../../notebooks/03_limpieza_datos.ipynb) parte del CSV intermedio y aplica transformaciones sobre una copia, sin modificar los archivos originales. Las rutas se construyen desde la raíz del repositorio para evitar dependencias de un ordenador concreto.
+El notebook [03_limpieza_datos.ipynb](../../notebooks/01_python/03_limpieza_datos.ipynb) parte del CSV intermedio y aplica transformaciones sobre una copia, sin modificar los archivos originales. Las rutas se construyen desde la raíz del repositorio para evitar dependencias de un ordenador concreto.
 
 | Diagnóstico | Transformación o decisión | Justificación |
 |---|---|---|
@@ -681,9 +681,9 @@ La capa Silver constituye la salida de esta actividad y la entrada de la siguien
 
 | Orden | Notebook | Entrada y salida |
 |---|---|---|
-| 1 | [Adquisición](../../notebooks/01_descarga_datos.ipynb) | API o JSON locales → CSV intermedio y metadatos |
-| 2 | [EDA](../../notebooks/02_eda.ipynb) | CSV intermedio y JSON originales → diagnóstico y evidencias |
-| 3 | [Limpieza](../../notebooks/03_limpieza_datos.ipynb) | CSV intermedio → CSV Silver validado |
+| 1 | [Adquisición](../../notebooks/01_python/01_descarga_datos.ipynb) | API o JSON locales → CSV intermedio y metadatos |
+| 2 | [EDA](../../notebooks/01_python/02_eda.ipynb) | CSV intermedio y JSON originales → diagnóstico y evidencias |
+| 3 | [Limpieza](../../notebooks/01_python/03_limpieza_datos.ipynb) | CSV intermedio → CSV Silver validado |
 
 El procedimiento conserva la instantánea RAW cuando los archivos ya existen. La versión revisada del notebook de adquisición comienza con una consulta exploratoria a Microsoft, incluso cuando existen los JSON locales, por lo que su ejecución completa actualmente requiere acceso a internet. La extracción consolidada se realiza sobre los archivos RAW locales. Una consulta nueva no tiene por qué coincidir con una instantánea anterior; no debe sustituirse esta última automáticamente. El pipeline contiene comprobaciones específicas de la muestra de 9.307 registros, que deberán revisarse ante una actualización deliberada de los datos.
 

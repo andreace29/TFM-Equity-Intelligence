@@ -66,9 +66,9 @@ Los archivos `.gitkeep` permiten conservar las carpetas correspondientes en Git 
 
 | Paso | Notebook | Resultado |
 |---:|---|---|
-| 1 | [01_descarga_datos.ipynb](../notebooks/01_descarga_datos.ipynb) | Descarga o reutilización de los JSON originales, extracción del CSV Interim y generación de metadatos. |
-| 2 | [02_eda.ipynb](../notebooks/02_eda.ipynb) | Diagnóstico de calidad, cobertura y compatibilidad contable. |
-| 3 | [03_limpieza_datos.ipynb](../notebooks/03_limpieza_datos.ipynb) | Normalización, validaciones y exportación del CSV Silver. |
+| 1 | [01_descarga_datos.ipynb](../notebooks/01_python/01_descarga_datos.ipynb) | Descarga o reutilización de los JSON originales, extracción del CSV Interim y generación de metadatos. |
+| 2 | [02_eda.ipynb](../notebooks/01_python/02_eda.ipynb) | Diagnóstico de calidad, cobertura y compatibilidad contable. |
+| 3 | [03_limpieza_datos.ipynb](../notebooks/01_python/03_limpieza_datos.ipynb) | Normalización, validaciones y exportación del CSV Silver. |
 
 Ejecutar cada notebook desde el principio mediante **Run All**, sin depender de variables de sesiones anteriores. Las rutas se localizan a partir de la raíz del repositorio Git, evitando rutas absolutas propias de un ordenador.
 
