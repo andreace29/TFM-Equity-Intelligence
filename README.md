@@ -42,7 +42,7 @@ La muestra inicial se ha acotado a cuatro empresas para estudiar la viabilidad d
 | Análisis exploratorio de datos (EDA) | ✅ Completado |
 | Pipeline de limpieza y validación | ✅ Completado |
 | Generación de la capa Silver | ✅ Completada |
-| Integración, reconstrucción contable e indicadores en SQL (Gold) | ⏳ Pendiente |
+| Integración, reconstrucción contable e indicadores en SQL (Gold) | 🔄 En progreso |
 | Modelado predictivo y desarrollo del producto | ⏳ Pendiente |
 
 ### Resultados de la actividad 1 — Python
@@ -94,13 +94,19 @@ El EDA fundamenta las decisiones de limpieza; no constituye una capa de almacena
 | [Descripción del proyecto](docs/proyecto.md) | Documentación general del proyecto |
 | [Registro de decisiones](docs/decisiones.md) | Decisiones del equipo |
 
-### Notebooks de la actividad 1
+### Notebooks de la actividad 1 — Python
 
 | Notebook | Finalidad |
 |---|---|
-| [01_descarga_datos.ipynb](notebooks/01_descarga_datos.ipynb) | Adquisición, conservación de los JSON y extracción de datos |
-| [02_eda.ipynb](notebooks/02_eda.ipynb) | Análisis exploratorio, diagnóstico y justificación de la limpieza |
-| [03_limpieza_datos.ipynb](notebooks/03_limpieza_datos.ipynb) | Pipeline de limpieza, validaciones y exportación de Silver |
+| [01_descarga_datos.ipynb](notebooks/01_python/01_descarga_datos.ipynb) | Adquisición, conservación de los JSON y extracción de datos |
+| [02_eda.ipynb](notebooks/01_python/02_eda.ipynb) | Análisis exploratorio, diagnóstico y justificación de la limpieza |
+| [03_limpieza_datos.ipynb](notebooks/01_python/03_limpieza_datos.ipynb) | Pipeline de limpieza, validaciones y exportación de Silver |
+
+### Notebooks de la actividad 2 — SQL
+
+| Notebook | Finalidad |
+|---|---|
+| [01_modelo_datos_gold.ipynb](notebooks/02_sql/01_modelo_datos_gold.ipynb) | Diseño del modelo de datos, seguimiento del desarrollo de Gold y validación de resultados |
 
 ## 6. Estructura del repositorio
 
@@ -116,14 +122,22 @@ TFM-Equity-Intelligence/
 ├── docs/
 │   ├── entregas/
 │   │   ├── 00_ideas.md
-│   │   └── 01_python.md
+│   │   ├── 01_python.md
+│   │   └── 02_sql.md
 │   ├── decisiones.md
 │   └── proyecto.md
 ├── infra/
 ├── notebooks/
-│   ├── 01_descarga_datos.ipynb
-│   ├── 02_eda.ipynb
-│   └── 03_limpieza_datos.ipynb
+│   ├── 01_python/
+│   │   ├── 01_descarga_datos.ipynb
+│   │   ├── 02_eda.ipynb
+│   │   └── 03_limpieza_datos.ipynb
+│   └── 02_sql/
+│       └── 01_modelo_datos_gold.ipynb
+├── sql/
+│   ├── 01_crear_tablas.sql
+│   ├── 02_cargar_silver.sql
+│   ├── 03_generar_gold.sql
 ├── src/
 ├── tests/
 ├── .gitignore

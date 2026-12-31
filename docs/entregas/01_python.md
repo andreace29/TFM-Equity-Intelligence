@@ -184,7 +184,7 @@ El análisis exploratorio de datos tiene como objetivo estudiar la estructura, c
 
 Los resultados de este análisis permitirán identificar los principales problemas del conjunto de datos y justificar las transformaciones que se aplicarán posteriormente durante la construcción de la capa Silver.
 
-El código, los resultados detallados y las visualizaciones del análisis se encuentran disponibles en el notebook [`02_eda.ipynb`](../../notebooks/02_eda.ipynb).
+El código, los resultados detallados y las visualizaciones del análisis se encuentran disponibles en el notebook [`02_eda.ipynb`](../../notebooks/01_python/02_eda.ipynb).
 
 ### 4.1. Carga e inspección inicial
 
