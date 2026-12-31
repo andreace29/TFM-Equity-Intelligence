@@ -23,6 +23,8 @@ El registro se actualizará progresivamente durante las diferentes actividades d
 | D011 | Python | Trasladar las reconstrucciones y la homogeneización contable a Gold | Separar la limpieza de las transformaciones financieras | Las transformaciones se implementarán principalmente mediante SQL | Adoptada |
 | D012 | Python | Establecer el margen operativo TTM a cuatro trimestres vista como objetivo predictivo | Adaptar el objetivo a los datos fundamentales disponibles | Define la variable objetivo del futuro modelo | Adoptada |
 | D013 | Python | Evaluar inicialmente una regresión Ridge frente a una referencia de persistencia | Controlar la complejidad del modelo y establecer una referencia de rendimiento | Define la estrategia inicial de evaluación predictiva | Planificada |
+| D014 | Actividad 2 - SQL | Mantener las cuatro empresas actuales para el desarrollo inicial de la capa Gold | Disponibilidad de datos previamente procesados y validados en la capa Silver | Diseñar un modelo de datos escalable que permita incorporar nuevas empresas | Adoptada para el desarrollo inicial |
+
 
 ## 3. Decisiones de la actividad 2: SQL
 
